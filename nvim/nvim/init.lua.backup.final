@@ -1,0 +1,428 @@
+-- Bootstrap lazy.nvim
+local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
+
+if not vim.loop.fs_stat(lazypath) then
+  vim.fn.system({
+    "git",
+    "clone",
+    "--filter=blob:none",
+    "https://github.com/folke/lazy.nvim.git",
+    "--branch=stable",
+    lazypath,
+  })
+end
+
+vim.opt.rtp:prepend(lazypath)
+
+require("lazy").setup({
+  {
+    "nvim-neo-tree/neo-tree.nvim",
+    branch = "v3.x",
+    dependencies = {
+      "nvim-lua/plenary.nvim",
+      "MunifTanjim/nui.nvim",
+      "nvim-tree/nvim-web-devicons",
+    },
+    config = function()
+      require("neo-tree").setup({
+        close_if_last_window = true,
+
+        filesystem = {
+          filtered_items = {
+            visible = true,
+            hide_dotfiles = false,
+            hide_gitignored = false,
+          },
+        },
+
+        window = {
+          position = "left",
+          width = 30,
+        },
+      })
+    end,
+  },
+
+  {
+    "akinsho/bufferline.nvim",
+    version = "*",
+    dependencies = {
+      "nvim-tree/nvim-web-devicons",
+    },
+    config = function()
+      require("bufferline").setup({
+        options = {
+          mode = "buffers",
+          separator_style = { "", "" },
+          show_buffer_close_icons = true,
+          show_close_icon = false,
+          diagnostics = "nvim_lsp",
+
+          indicator = {
+            style = "none",
+          },
+
+          offsets = {
+            {
+              filetype = "neo-tree",
+              text = "File Explorer",
+              highlight = "Directory",
+              separator = true,
+            },
+          },
+        },
+
+        highlights = {
+          fill = { bg = "#080a0d" },
+          background = { bg = "#101216", fg = "#5f6875" },
+          buffer_visible = { bg = "#101216", fg = "#7b8491" },
+
+          buffer_selected = {
+            bg = "#2e3440",
+            fg = "#eceff4",
+            bold = true,
+            italic = false,
+          },
+
+          numbers = { bg = "#101216", fg = "#5f6875" },
+          numbers_selected = { bg = "#2e3440", fg = "#88c0d0", bold = true },
+
+          close_button = { bg = "#101216", fg = "#5f6875" },
+          close_button_selected = { bg = "#2e3440", fg = "#bf616a" },
+
+          separator = { bg = "#101216", fg = "#101216" },
+          separator_visible = { bg = "#101216", fg = "#101216" },
+          separator_selected = { bg = "#2e3440", fg = "#2e3440" },
+
+          modified = { bg = "#101216", fg = "#ebcb8b" },
+          modified_selected = { bg = "#2e3440", fg = "#ebcb8b" },
+
+          duplicate_selected = {
+            bg = "#2e3440",
+            fg = "#eceff4",
+            bold = true,
+            italic = false,
+          },
+
+          pick_selected = {
+            bg = "#2e3440",
+            fg = "#88c0d0",
+            bold = true,
+          },
+        },
+      })
+    end,
+  },
+
+  {
+    "williamboman/mason.nvim",
+    config = function()
+      require("mason").setup()
+    end,
+  },
+
+  {
+    "williamboman/mason-lspconfig.nvim",
+    dependencies = {
+      "williamboman/mason.nvim",
+      "neovim/nvim-lspconfig",
+    },
+    config = function()
+      require("mason-lspconfig").setup({
+        ensure_installed = {
+          "lua_ls",
+          "ts_ls",
+          "pyright",
+          "clangd",
+        },
+        automatic_enable = false,
+      })
+    end,
+  },
+
+  {
+    "neovim/nvim-lspconfig",
+    dependencies = {
+      "hrsh7th/cmp-nvim-lsp",
+    },
+    config = function()
+      local capabilities = require("cmp_nvim_lsp").default_capabilities()
+
+      vim.lsp.config("lua_ls", {
+        capabilities = capabilities,
+        settings = {
+          Lua = {
+            diagnostics = {
+              globals = { "vim" },
+            },
+          },
+        },
+      })
+
+      vim.lsp.config("ts_ls", {
+        capabilities = capabilities,
+      })
+
+      vim.lsp.config("pyright", {
+        capabilities = capabilities,
+      })
+
+      vim.lsp.config("clangd", {
+        capabilities = capabilities,
+      })
+
+      vim.lsp.enable({
+        "lua_ls",
+        "ts_ls",
+        "pyright",
+        "clangd",
+      })
+    end,
+  },
+
+  {
+    "hrsh7th/nvim-cmp",
+    dependencies = {
+      "hrsh7th/cmp-nvim-lsp",
+      "L3MON4D3/LuaSnip",
+      "saadparwaiz1/cmp_luasnip",
+      "rafamadriz/friendly-snippets",
+    },
+    config = function()
+      local cmp = require("cmp")
+      local luasnip = require("luasnip")
+
+      require("luasnip.loaders.from_vscode").lazy_load()
+
+      cmp.setup({
+        snippet = {
+          expand = function(args)
+            luasnip.lsp_expand(args.body)
+          end,
+        },
+
+        mapping = cmp.mapping.preset.insert({
+          ["<C-Space>"] = cmp.mapping.complete(),
+
+          ["<C-j>"] = cmp.mapping.select_next_item(),
+          ["<C-k>"] = cmp.mapping.select_prev_item(),
+
+          ["<CR>"] = cmp.mapping.confirm({
+            select = true,
+          }),
+
+          ["<Tab>"] = cmp.mapping(function(fallback)
+            if cmp.visible() then
+              cmp.select_next_item()
+            elseif luasnip.expand_or_jumpable() then
+              luasnip.expand_or_jump()
+            else
+              fallback()
+            end
+          end, { "i", "s" }),
+
+          ["<S-Tab>"] = cmp.mapping(function(fallback)
+            if cmp.visible() then
+              cmp.select_prev_item()
+            elseif luasnip.jumpable(-1) then
+              luasnip.jump(-1)
+            else
+              fallback()
+            end
+          end, { "i", "s" }),
+        }),
+
+        sources = cmp.config.sources({
+          { name = "nvim_lsp" },
+          { name = "luasnip" },
+        }),
+      })
+    end,
+  },
+})
+
+vim.opt.number = true
+vim.opt.relativenumber = true
+vim.opt.linebreak = true
+vim.opt.scrolloff = 10
+
+vim.opt.mouse = "a"
+vim.opt.ignorecase = true
+vim.opt.inccommand = "split"
+vim.opt.clipboard = "unnamedplus"
+vim.opt.termguicolors = true
+
+vim.g.mapleader = " "
+
+vim.keymap.set("i", "jj", "<Esc>")
+
+vim.keymap.set("n", "<leader>j", function()
+  vim.cmd("vsplit")
+  vim.cmd("wincmd l")
+  vim.cmd("terminal")
+  vim.cmd("startinsert")
+end, { desc = "Open terminal in right split" })
+
+vim.api.nvim_create_autocmd("TextYankPost", {
+  callback = function()
+    vim.highlight.on_yank()
+  end,
+})
+
+vim.cmd([[
+  highlight clear
+
+  highlight Normal guibg=#14161a guifg=#d8dee9
+  highlight NormalNC guibg=#14161a guifg=#c0c8d0
+  highlight EndOfBuffer guibg=#14161a guifg=#14161a
+  highlight SignColumn guibg=#14161a
+  highlight LineNr guibg=#14161a guifg=#6f7885
+  highlight CursorLineNr guibg=#14161a guifg=#d8dee9 gui=bold
+
+  highlight WinSeparator guibg=#14161a guifg=#252a31
+  highlight VertSplit guibg=#14161a guifg=#252a31
+
+  highlight Comment guifg=#6f7885 gui=italic
+
+  highlight String guifg=#a3be8c
+  highlight Character guifg=#a3be8c
+
+  highlight Number guifg=#b48ead
+  highlight Boolean guifg=#b48ead
+  highlight Constant guifg=#b48ead
+
+  highlight Function guifg=#88c0d0
+  highlight Identifier guifg=#d8dee9
+
+  highlight Keyword guifg=#81a1c1
+  highlight Statement guifg=#81a1c1
+  highlight Conditional guifg=#81a1c1
+  highlight Repeat guifg=#81a1c1
+  highlight Operator guifg=#8fbcbb
+
+  highlight Type guifg=#8fbcbb
+  highlight StorageClass guifg=#8fbcbb
+  highlight Structure guifg=#8fbcbb
+
+  highlight PreProc guifg=#b48ead
+  highlight Include guifg=#81a1c1
+
+  highlight Visual guibg=#3b4252
+  highlight Search guibg=#4c566a guifg=#eceff4
+  highlight IncSearch guibg=#88c0d0 guifg=#14161a
+
+  highlight CursorLine guibg=#1a1d22
+  highlight CursorColumn guibg=#1a1d22
+
+  highlight Pmenu guibg=#101216 guifg=#d8dee9
+  highlight PmenuSel guibg=#3b4252 guifg=#eceff4
+  highlight PmenuSbar guibg=#101216
+  highlight PmenuThumb guibg=#4c566a
+
+  highlight StatusLine guibg=#101216 guifg=#d8dee9
+  highlight StatusLineNC guibg=#101216 guifg=#6f7885
+
+  highlight MatchParen guibg=#3b4252 guifg=#eceff4 gui=bold
+
+  highlight Error guifg=#bf616a
+  highlight WarningMsg guifg=#ebcb8b
+  highlight Todo guifg=#ebcb8b guibg=#14161a gui=bold
+]])
+
+-- Re-apply bufferline colors after custom highlight clear
+local bufferline_ok, bufferline = pcall(require, "bufferline")
+
+if bufferline_ok then
+  bufferline.setup({
+    options = {
+      mode = "buffers",
+      separator_style = { "", "" },
+      show_buffer_close_icons = true,
+      show_close_icon = false,
+      diagnostics = "nvim_lsp",
+
+      indicator = {
+        style = "none",
+      },
+
+      offsets = {
+        {
+          filetype = "neo-tree",
+          text = "File Explorer",
+          highlight = "Directory",
+          separator = true,
+        },
+      },
+    },
+
+    highlights = {
+      fill = { bg = "#080a0d" },
+      background = { bg = "#101216", fg = "#5f6875" },
+      buffer_visible = { bg = "#101216", fg = "#7b8491" },
+
+      buffer_selected = {
+        bg = "#2e3440",
+        fg = "#eceff4",
+        bold = true,
+        italic = false,
+      },
+
+      numbers = { bg = "#101216", fg = "#5f6875" },
+      numbers_selected = { bg = "#2e3440", fg = "#88c0d0", bold = true },
+
+      close_button = { bg = "#101216", fg = "#5f6875" },
+      close_button_selected = { bg = "#2e3440", fg = "#bf616a" },
+
+      separator = { bg = "#101216", fg = "#101216" },
+      separator_visible = { bg = "#101216", fg = "#101216" },
+      separator_selected = { bg = "#2e3440", fg = "#2e3440" },
+
+      modified = { bg = "#101216", fg = "#ebcb8b" },
+      modified_selected = { bg = "#2e3440", fg = "#ebcb8b" },
+
+      duplicate_selected = {
+        bg = "#2e3440",
+        fg = "#eceff4",
+        bold = true,
+        italic = false,
+      },
+
+      pick_selected = {
+        bg = "#2e3440",
+        fg = "#88c0d0",
+        bold = true,
+      },
+    },
+  })
+end
+
+vim.keymap.set("n", "<leader>e", ":Neotree toggle left<CR>", { desc = "Toggle file explorer" })
+vim.keymap.set("n", "<leader>o", ":Neotree focus<CR>", { desc = "Focus file explorer" })
+
+vim.keymap.set("n", "<Tab>", ":BufferLineCycleNext<CR>", { desc = "Next buffer" })
+vim.keymap.set("n", "<S-Tab>", ":BufferLineCyclePrev<CR>", { desc = "Previous buffer" })
+vim.keymap.set("n", "<leader>x", ":bd<CR>", { desc = "Close current buffer" })
+
+vim.keymap.set("n", "<C-Left>", ":vertical resize -3<CR>")
+vim.keymap.set("n", "<C-Right>", ":vertical resize +3<CR>")
+vim.keymap.set("n", "<C-Up>", ":resize +3<CR>")
+vim.keymap.set("n", "<C-Down>", ":resize -3<CR>")
+
+vim.keymap.set("t", "jj", [[<C-\><C-n>]])
+
+vim.api.nvim_create_autocmd("LspAttach", {
+  callback = function(event)
+    local opts = {
+      buffer = event.buf,
+    }
+
+    vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
+    vim.keymap.set("n", "gr", vim.lsp.buf.references, opts)
+    vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
+    vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
+    vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, opts)
+    vim.keymap.set("n", "<leader>d", vim.diagnostic.open_float, opts)
+    vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, opts)
+    vim.keymap.set("n", "]d", vim.diagnostic.goto_next, opts)
+  end,
+})

@@ -1,0 +1,118 @@
+{
+"$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
+"logo": {
+"type": "kitty",
+"source": "/home/tarnished/.config/fastfetch/images/mess.png",
+"width": 60,
+"height": 26
+},
+
+
+"modules": [
+
+{
+  "type": "custom",
+  "format": "╭─ System ─────────────────────────╮"
+},
+{
+  "type": "os",
+  "key": "│ OS"
+},
+{
+  "type": "host",
+  "key": "│ Host"
+},
+{
+  "type": "kernel",
+  "key": "│ Kernel"
+},
+{
+  "type": "uptime",
+  "key": "│ Uptime"
+},
+{
+  "type": "packages",
+  "key": "│ Packages"
+},
+{
+  "type": "custom",
+  "format": "╰──────────────────────────────────╯"
+},
+
+"break",
+
+{
+  "type": "custom",
+  "format": "╭─ Desktop ────────────────────────╮"
+},
+{
+  "type": "de",
+  "key": "│ DE"
+},
+{
+  "type": "wm",
+  "key": "│ WM"
+},
+{
+  "type": "terminal",
+  "key": "│ Terminal"
+},
+{
+  "type": "shell",
+  "key": "│ Shell"
+},
+{
+  "type": "custom",
+  "format": "╰──────────────────────────────────╯"
+},
+
+"break",
+
+{
+  "type": "custom",
+  "format": "╭─ Hardware ───────────────────────╮"
+},
+{
+  "type": "cpu",
+  "key": "│ CPU"
+},
+{
+  "type": "gpu",
+  "key": "│ GPU"
+},
+{
+  "type": "memory",
+  "key": "│ Memory"
+},
+{
+  "type": "swap",
+  "key": "│ Swap"
+},
+{
+  "type": "custom",
+  "format": "╰──────────────────────────────────╯"
+},
+
+"break",
+
+{
+  "type": "custom",
+  "format": "╭─ Storage ────────────────────────╮"
+},
+{
+  "type": "disk",
+  "key": "│ Disk"
+},
+{
+  "type": "custom",
+  "format": "╰──────────────────────────────────╯"
+},
+
+"break",
+
+{
+  "type": "custom",
+  "format": "\u001b[48;2;41;44;48m      \u001b[48;2;59;66;82m      \u001b[48;2;76;86;106m      \u001b[48;2;129;161;193m      \u001b[48;2;136;192;208m      \u001b[48;2;163;190;140m      \u001b[0m"
+}
+]
+}

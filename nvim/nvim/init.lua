@@ -1,0 +1,5 @@
+require("einzel.options")
+require("einzel.theme")
+require("einzel.plugins")
+require("einzel.keymaps")
+require("einzel.autocmds")

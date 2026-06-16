@@ -1,0 +1,14 @@
+font-family = JetBrainsMono Nerd Font
+font-size = 14
+
+theme = einzel-dark
+window-width = 140
+window-height = 40
+
+window-padding-x = 5
+window-padding-y = 5
+
+cursor-style = bar
+
+copy-on-select = true
+confirm-close-surface = false
